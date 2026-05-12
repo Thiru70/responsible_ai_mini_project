@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block title %}Analytics & Reports{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="text-center mb-5">
+  <h2 class="fw-800 text-white" style="text-shadow:0 2px 10px rgba(0,0,0,0.2)">
+    <i class="fas fa-chart-bar me-2" style="color:#ffd89b"></i>Analytics & Reports
+  </h2>
+  <p class="text-white" style="opacity:0.85">Visual insights into complaint patterns and AI model performance</p>
+</div>
+
+<!-- Summary KPI Cards -->
+<div class="row g-4 mb-5">
+  {% set kpis = [
+    (total, "Total Complaints", "fa-clipboard-list", "linear-gradient(135deg,#667eea,#764ba2)", "0.1s"),
+    (cat_counts|length, "Active Categories", "fa-tags", "linear-gradient(135deg,#43e97b,#38f9d7)", "0.2s"),
+    (model_info.best_model if model_info else "N/A", "Best Model", "fa-robot", "linear-gradient(135deg,#f093fb,#f5576c)", "0.3s"),
+    (((model_info.accuracies[model_info.best_model]*100)|round(1)|string + "%") if model_info else "N/A", "Best Accuracy", "fa-percentage", "linear-gradient(135deg,#4facfe,#00f2fe)", "0.4s")
+  ] %}
+  {% for val, label, icon, grad, delay in kpis %}
+  <div class="col-6 col-md-3">
+    <div class="kpi-card" style="animation-delay:{{ delay }}">
+      <div class="kpi-icon" style="background:{{ grad }}">
+        <i class="fas {{ icon }} text-white fa-lg"></i>
+      </div>
+      <div class="kpi-value">{{ val }}</div>
+      <div class="kpi-label">{{ label }}</div>
+      <div class="kpi-bar" style="background:{{ grad }}"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if total == 0 %}
+<!-- Empty State -->
+<div class="empty-analytics">
+  <div class="empty-analytics-icon">
+    <i class="fas fa-chart-pie fa-3x" style="color:#a78bfa"></i>
+  </div>
+  <h4 class="fw-700 mt-4 text-white">No Data Yet</h4>
+  <p class="text-white" style="opacity:0.7">Submit some complaints to see analytics and visualizations here.</p>
+  <a href="{{ url_for('submit') }}" class="btn btn-light fw-700 px-4 mt-2">
+    <i class="fas fa-plus me-2"></i>Submit First Complaint
+  </a>
+</div>
+
+{% else %}
+
+<!-- Charts Row 1: Pie + Bar -->
+<div class="row g-4 mb-4">
+  {% if pie %}
+  <div class="col-lg-5">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div class="chart-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+          <i class="fas fa-chart-pie text-white"></i>
+        </div>
+        <div>
+          <div class="chart-title">Category Distribution</div>
+          <div class="chart-subtitle">Breakdown by complaint type</div>
+        </div>
+      </div>
+      <img src="data:image/png;base64,{{ pie }}" class="img-fluid rounded-3 mt-3" alt="Pie Chart" />
+    </div>
+  </div>
+  {% endif %}
+  {% if bar %}
+  <div class="col-lg-7">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div class="chart-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">
+          <i class="fas fa-chart-bar text-white"></i>
+        </div>
+        <div>
+          <div class="chart-title">Complaint Volume</div>
+          <div class="chart-subtitle">Count per category</div>
+        </div>
+      </div>
+      <img src="data:image/png;base64,{{ bar }}" class="img-fluid rounded-3 mt-3" alt="Bar Chart" />
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Trend Chart -->
+{% if trend %}
+<div class="chart-card mb-4">
+  <div class="chart-card-header">
+    <div class="chart-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+      <i class="fas fa-chart-line text-white"></i>
+    </div>
+    <div>
+      <div class="chart-title">Complaint Trend Over Time</div>
+      <div class="chart-subtitle">Daily submission volume</div>
+    </div>
+    <a href="{{ url_for('download') }}" class="btn btn-export-sm ms-auto">
+      <i class="fas fa-download me-1"></i>Export
+    </a>
+  </div>
+  <img src="data:image/png;base64,{{ trend }}" class="img-fluid rounded-3 mt-3" alt="Trend Chart" />
+</div>
+{% endif %}
+
+<!-- Category Breakdown Table -->
+{% if cat_counts %}
+<div class="chart-card mb-4">
+  <div class="chart-card-header mb-3">
+    <div class="chart-icon" style="background:linear-gradient(135deg,#fa709a,#fee140)">
+      <i class="fas fa-table text-white"></i>
+    </div>
+    <div>
+      <div class="chart-title">Category Breakdown</div>
+      <div class="chart-subtitle">Detailed statistics per category</div>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table analytics-table mb-0">
+      <thead>
+        <tr><th>Category</th><th>Count</th><th>Share</th><th>Distribution</th></tr>
+      </thead>
+      <tbody>
+        {% for cat, count in cat_counts.items()|sort(attribute='1', reverse=True) %}
+        <tr>
+          <td>
+            <span class="category-badge-sm">{{ cat }}</span>
+          </td>
+          <td><span class="fw-700 text-dark">{{ count }}</span></td>
+          <td><span class="fw-600 text-primary">{{ (count/total*100)|round(1) }}%</span></td>
+          <td style="min-width:150px;">
+            <div class="progress" style="height:8px;">
+              <div class="progress-bar" style="width:{{ (count/total*100)|round(1) }}%"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endif %}
+
+<!-- Model Accuracy Section -->
+{% if acc_chart %}
+<div class="chart-card mb-4">
+  <div class="chart-card-header mb-3">
+    <div class="chart-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+      <i class="fas fa-trophy text-white"></i>
+    </div>
+    <div>
+      <div class="chart-title">Model Accuracy Comparison</div>
+      <div class="chart-subtitle">Performance of trained ML models</div>
+    </div>
+    {% if model_info %}
+    <span class="best-model-badge ms-auto">
+      <i class="fas fa-crown me-1"></i>Best: {{ model_info.best_model }}
+    </span>
+    {% endif %}
+  </div>
+  <img src="data:image/png;base64,{{ acc_chart }}" class="img-fluid rounded-3 mb-4" alt="Accuracy Chart" />
+  {% if accuracies %}
+  <div class="row g-3">
+    {% set model_grads = ["linear-gradient(135deg,#667eea,#764ba2)", "linear-gradient(135deg,#43e97b,#38f9d7)", "linear-gradient(135deg,#f093fb,#f5576c)"] %}
+    {% for name, acc in accuracies.items() %}
+    <div class="col-md-4">
+      <div class="model-card {% if model_info and name == model_info.best_model %}model-card-best{% endif %}">
+        {% if model_info and name == model_info.best_model %}
+        <div class="model-crown"><i class="fas fa-crown"></i></div>
+        {% endif %}
+        <div class="model-name">{{ name }}</div>
+        <div class="model-acc" style="background:{{ model_grads[loop.index0 % 3] }};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+          {{ (acc*100)|round(2) }}%
+        </div>
+        <div class="progress mt-2" style="height:8px;">
+          <div class="progress-bar" style="width:{{ (acc*100)|round(1) }}%;background:{{ model_grads[loop.index0 % 3] }}"></div>
+        </div>
+        <div class="model-label">Accuracy Score</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* KPI Cards */
+.kpi-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 20px;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.6s ease backwards;
+}
+.kpi-card:hover { transform: translateY(-10px); box-shadow: 0 16px 48px rgba(0,0,0,0.18); }
+.kpi-icon {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+.kpi-card:hover .kpi-icon { transform: scale(1.15) rotate(5deg); }
+.kpi-value { font-size: 2rem; font-weight: 800; color: #1e293b; line-height: 1; }
+.kpi-label { font-size: 0.8rem; color: #64748b; font-weight: 600; margin-top: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 4px;
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+  transform-origin: left;
+}
+.kpi-card:hover .kpi-bar { transform: scaleX(1); }
+
+/* Chart Cards */
+.chart-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 24px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.6s ease;
+}
+.chart-card:hover { box-shadow: 0 8px 40px rgba(0,0,0,0.15); }
+.chart-card-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.chart-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.chart-title { font-weight: 700; color: #1e293b; font-size: 1.05rem; }
+.chart-subtitle { font-size: 0.8rem; color: #94a3b8; font-weight: 500; }
+
+.btn-export-sm {
+  background: linear-gradient(135deg,#10b981,#059669);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+.btn-export-sm:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,0.4); color: white; }
+
+/* Analytics table */
+.analytics-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.875rem 1rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+.analytics-table td { padding: 0.875rem 1rem; vertical-align: middle; }
+.category-badge-sm {
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  color: white;
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Model cards */
+.model-card {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.model-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+.model-card-best {
+  background: linear-gradient(135deg, rgba(102,126,234,0.05), rgba(118,75,162,0.05));
+  border-color: rgba(102,126,234,0.4);
+  box-shadow: 0 4px 20px rgba(102,126,234,0.15);
+}
+.model-crown {
+  position: absolute;
+  top: -12px; left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg,#ffd89b,#ff9a9e);
+  color: white;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  box-shadow: 0 4px 12px rgba(255,154,158,0.4);
+}
+.model-name { font-weight: 700; color: #1e293b; font-size: 1rem; margin-bottom: 0.5rem; }
+.model-acc { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.model-label { font-size: 0.75rem; color: #94a3b8; font-weight: 600; margin-top: 0.5rem; text-transform: uppercase; }
+
+/* Empty analytics */
+.empty-analytics {
+  text-align: center;
+  padding: 5rem 2rem;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 24px;
+}
+.empty-analytics-icon {
+  width: 100px; height: 100px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+
+/* Best model badge */
+.best-model-badge {
+  background: linear-gradient(135deg,#ffd89b,#ff9a9e);
+  color: #7c2d12;
+  padding: 0.4rem 1rem;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,436 @@
+{% extends "base.html" %}
+{% block title %}Admin Login – Smart Complaint Classifier{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height:75vh;">
+  <div class="col-lg-5 col-md-7">
+
+    <!-- Login Card -->
+    <div class="login-card">
+
+      <!-- Header -->
+      <div class="login-header text-center">
+        <div class="login-logo">
+          <div class="login-logo-ring"></div>
+          <i class="fas fa-shield-alt fa-2x text-white"></i>
+        </div>
+        <h3 class="fw-800 text-white mt-4 mb-1">Admin Portal</h3>
+        <p class="text-white mb-0" style="opacity:0.75;font-size:0.95rem">
+          Sign in to access the dashboard
+        </p>
+      </div>
+
+      <!-- Body -->
+      <div class="login-body">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }} alert-dismissible fade show mb-4" role="alert">
+            <i class="fas {% if cat == 'danger' %}fa-exclamation-circle{% elif cat == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('admin_login') }}" id="loginForm" novalidate>
+
+          <!-- Username -->
+          <div class="login-field mb-4">
+            <label class="login-label">
+              <i class="fas fa-user me-2"></i>Username
+            </label>
+            <div class="login-input-wrapper">
+              <i class="fas fa-user login-input-icon"></i>
+              <input type="text" name="username" class="login-input"
+                     placeholder="Enter your username" required autofocus
+                     autocomplete="username" />
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="login-field mb-4">
+            <label class="login-label">
+              <i class="fas fa-lock me-2"></i>Password
+            </label>
+            <div class="login-input-wrapper">
+              <i class="fas fa-lock login-input-icon"></i>
+              <input type="password" name="password" id="passwordInput"
+                     class="login-input" placeholder="Enter your password"
+                     required autocomplete="current-password" />
+              <button type="button" class="login-eye-btn" id="togglePassword" title="Show/Hide password">
+                <i class="fas fa-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember me -->
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <label class="login-check-label">
+              <input type="checkbox" name="remember" class="login-checkbox" />
+              <span class="login-check-text">Remember me</span>
+            </label>
+            <span class="login-hint">
+              
+            </span>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="login-btn" id="loginBtn">
+            <span id="loginBtnText">
+              <i class="fas fa-sign-in-alt me-2"></i>Sign In to Dashboard
+            </span>
+            <span id="loginBtnLoading" class="d-none">
+              <span class="spinner-border spinner-border-sm me-2"></span>Authenticating…
+            </span>
+          </button>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="login-divider">
+          <span>or</span>
+        </div>
+
+        <!-- Back to site -->
+        <a href="{{ url_for('home') }}" class="login-back-btn">
+          <i class="fas fa-arrow-left me-2"></i>Back to Main Site
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Security note -->
+    <div class="text-center mt-4">
+      <small style="color:rgba(255,255,255,0.5)">
+        <i class="fas fa-lock me-1"></i>
+        Secured admin area — unauthorized access is prohibited
+      </small>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* ── Login Card ─────────────────────────────────────────── */
+.login-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+  animation: fadeInUp 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.login-header {
+  background: linear-gradient(135deg, rgba(102,126,234,0.6) 0%, rgba(118,75,162,0.6) 100%);
+  backdrop-filter: blur(20px);
+  padding: 2.5rem 2rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-header::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -60%;
+  width: 220%;
+  height: 220%;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.login-logo {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  z-index: 1;
+  animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s both;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0) rotate(-10deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+}
+
+.login-logo-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 32px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  animation: ringPulse 3s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(1);   opacity: 0.5; }
+  50%       { transform: scale(1.1); opacity: 1;   }
+}
+
+/* ── Body ───────────────────────────────────────────────── */
+.login-body {
+  padding: 2rem 2.5rem 2.5rem;
+}
+
+/* ── Field ──────────────────────────────────────────────── */
+.login-label {
+  display: block;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.6rem;
+  letter-spacing: 0.3px;
+}
+
+.login-input-wrapper {
+  position: relative;
+}
+
+.login-input-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.9rem;
+  pointer-events: none;
+  transition: color 0.3s ease;
+  z-index: 2;
+}
+
+.login-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 0.875rem 1rem 0.875rem 2.75rem;
+  color: white;
+  font-size: 1rem;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.login-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.login-input:focus {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.login-input:focus + .login-input-icon,
+.login-input-wrapper:focus-within .login-input-icon {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ── Eye toggle ─────────────────────────────────────────── */
+.login-eye-btn {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  padding: 0.25rem;
+  transition: color 0.3s ease;
+  z-index: 2;
+}
+
+.login-eye-btn:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ── Remember / hint ────────────────────────────────────── */
+.login-check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.login-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #a78bfa;
+  cursor: pointer;
+}
+
+.login-check-text {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.login-hint {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* ── Submit button ──────────────────────────────────────── */
+.login-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transition: left 0.5s ease;
+}
+
+.login-btn:hover::before {
+  left: 100%;
+}
+
+.login-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+}
+
+.login-btn:active {
+  transform: translateY(-1px);
+}
+
+/* ── Divider ────────────────────────────────────────────── */
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.login-divider span {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* ── Back button ────────────────────────────────────────── */
+.login-back-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 0.875rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.login-back-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* ── Shake animation on error ───────────────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-8px); }
+  40%       { transform: translateX(8px); }
+  60%       { transform: translateX(-6px); }
+  80%       { transform: translateX(6px); }
+}
+
+.shake {
+  animation: shake 0.5s ease;
+}
+</style>
+
+<script>
+// Toggle password visibility
+document.getElementById("togglePassword").addEventListener("click", function () {
+  const input = document.getElementById("passwordInput");
+  const icon  = document.getElementById("eyeIcon");
+  if (input.type === "password") {
+    input.type = "text";
+    icon.classList.replace("fa-eye", "fa-eye-slash");
+  } else {
+    input.type = "password";
+    icon.classList.replace("fa-eye-slash", "fa-eye");
+  }
+});
+
+// Loading state + shake on invalid
+document.getElementById("loginForm").addEventListener("submit", function (e) {
+  const username = this.querySelector("[name='username']").value.trim();
+  const password = this.querySelector("[name='password']").value.trim();
+
+  if (!username || !password) {
+    e.preventDefault();
+    this.closest(".login-card").classList.add("shake");
+    setTimeout(() => this.closest(".login-card").classList.remove("shake"), 600);
+    return;
+  }
+
+  const btn     = document.getElementById("loginBtn");
+  const btnText = document.getElementById("loginBtnText");
+  const btnLoad = document.getElementById("loginBtnLoading");
+  btnText.classList.add("d-none");
+  btnLoad.classList.remove("d-none");
+  btn.disabled = true;
+});
+
+// Auto-focus first empty field
+window.addEventListener("load", () => {
+  const u = document.querySelector("[name='username']");
+  const p = document.querySelector("[name='password']");
+  if (u && !u.value) u.focus();
+  else if (p) p.focus();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="text-center mb-5">
+  <h2 class="fw-800 text-white" style="text-shadow:0 2px 10px rgba(0,0,0,0.2)">
+    <i class="fas fa-tachometer-alt me-2" style="color:#ffd89b"></i>Admin Dashboard
+  </h2>
+  <p class="text-white" style="opacity:0.85">Manage, search, and monitor all submitted complaints</p>
+</div>
+
+<!-- Top Actions Bar -->
+<div class="admin-toolbar mb-4">
+  <form method="GET" class="d-flex flex-wrap gap-3 align-items-center">
+    <div class="search-wrapper flex-grow-1">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" name="search" class="form-control search-input"
+             placeholder="Search complaints…" value="{{ search }}" />
+    </div>
+    <div style="min-width:200px;">
+      <select name="category" class="form-select filter-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-filter">
+      <i class="fas fa-filter me-1"></i>Filter
+    </button>
+    {% if search or selected_category %}
+    <a href="{{ url_for('admin') }}" class="btn btn-clear">
+      <i class="fas fa-times me-1"></i>Clear
+    </a>
+    {% endif %}
+    <a href="{{ url_for('download') }}" class="btn btn-export ms-auto">
+      <i class="fas fa-download me-2"></i>Export CSV
+    </a>
+  </form>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+        <i class="fas fa-clipboard-list text-white"></i>
+      </div>
+      <div class="admin-stat-value">{{ complaints|length }}</div>
+      <div class="admin-stat-label">Showing</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">
+        <i class="fas fa-tags text-white"></i>
+      </div>
+      <div class="admin-stat-value">{{ categories|length }}</div>
+      <div class="admin-stat-label">Categories</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+        <i class="fas fa-robot text-white"></i>
+      </div>
+      <div class="admin-stat-value">AI</div>
+      <div class="admin-stat-label">Classified</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+        <i class="fas fa-chart-line text-white"></i>
+      </div>
+      <div class="admin-stat-value">
+        <a href="{{ url_for('analytics') }}" class="text-dark text-decoration-none">View</a>
+      </div>
+      <div class="admin-stat-label">Analytics</div>
+    </div>
+  </div>
+</div>
+
+<!-- Table Card -->
+<div class="card shadow-xl border-0">
+  <div class="card-body p-0">
+    {% if complaints %}
+    <div class="table-responsive">
+      <table class="table admin-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Complaint</th>
+            <th>Category</th>
+            <th>Confidence</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+          <tr>
+            <td>
+              <span class="complaint-id">#{{ c.id }}</span>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle">{{ c.name[0]|upper }}</div>
+                <span class="fw-600">{{ c.name }}</span>
+              </div>
+            </td>
+            <td><small class="text-muted">{{ c.email }}</small></td>
+            <td>
+              <span class="complaint-preview" title="{{ c.complaint_text }}">
+                {{ c.complaint_text[:60] }}{% if c.complaint_text|length > 60 %}…{% endif %}
+              </span>
+            </td>
+            <td>
+              <span class="category-badge">{{ c.category }}</span>
+            </td>
+            <td>
+              {% if c.confidence %}
+              <div class="confidence-mini">
+                <div class="progress mb-1" style="height:6px;min-width:70px;">
+                  <div class="progress-bar bg-success" style="width:{{ (c.confidence*100)|round(0) }}%"></div>
+                </div>
+                <small class="fw-600 text-success">{{ (c.confidence*100)|round(1) }}%</small>
+              </div>
+              {% else %}
+              <small class="text-muted">—</small>
+              {% endif %}
+            </td>
+            <td>
+              <small class="text-muted">{{ c.submitted_at.strftime("%b %d, %Y") }}</small><br/>
+              <small class="text-muted" style="font-size:0.75rem">{{ c.submitted_at.strftime("%H:%M") }}</small>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('result', complaint_id=c.id) }}"
+                   class="action-btn action-view" title="View">
+                  <i class="fas fa-eye"></i>
+                </a>
+                <form method="POST" action="{{ url_for('delete_complaint', complaint_id=c.id) }}"
+                      class="d-inline" onsubmit="return confirm('Delete complaint #{{ c.id }}?')">
+                  <button class="action-btn action-delete" title="Delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="fas fa-inbox fa-3x"></i>
+      </div>
+      <h5 class="fw-700 mt-3">No complaints found</h5>
+      <p class="text-muted">Try adjusting your search or filter criteria</p>
+      <a href="{{ url_for('submit') }}" class="btn btn-primary mt-2">
+        <i class="fas fa-plus me-1"></i>Add Complaint
+      </a>
+    </div>
+    {% endif %}
+  </div>
+  {% if complaints %}
+  <div class="card-footer bg-light d-flex justify-content-between align-items-center px-4 py-3">
+    <small class="text-muted fw-500">
+      <i class="fas fa-info-circle me-1"></i>
+      Showing <strong>{{ complaints|length }}</strong> complaint(s)
+      {% if search %} matching "<strong>{{ search }}</strong>"{% endif %}
+      {% if selected_category %} in <strong>{{ selected_category }}</strong>{% endif %}
+    </small>
+    <a href="{{ url_for('analytics') }}" class="btn btn-sm btn-outline-primary">
+      <i class="fas fa-chart-bar me-1"></i>View Analytics
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+.admin-toolbar {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 1.25rem 1.5rem;
+}
+.search-wrapper { position: relative; }
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  z-index: 2;
+}
+.search-input {
+  padding-left: 2.75rem !important;
+  border-radius: 12px !important;
+  border: 2px solid rgba(255,255,255,0.3) !important;
+  background: rgba(255,255,255,0.95) !important;
+}
+.filter-select {
+  border-radius: 12px !important;
+  border: 2px solid rgba(255,255,255,0.3) !important;
+  background: rgba(255,255,255,0.95) !important;
+}
+.btn-filter {
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 0.625rem 1.5rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+.btn-filter:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(102,126,234,0.4); color: white; }
+.btn-clear {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 12px;
+  padding: 0.625rem 1.25rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+.btn-clear:hover { background: rgba(255,255,255,0.3); color: white; }
+.btn-export {
+  background: linear-gradient(135deg,#10b981,#059669);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 0.625rem 1.5rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+.btn-export:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(16,185,129,0.4); color: white; }
+
+/* Admin stat cards */
+.admin-stat-card {
+  background: rgba(255,255,255,0.95);
+  border-radius: 16px;
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.5s ease backwards;
+}
+.admin-stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+.admin-stat-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.75rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.admin-stat-value { font-size: 1.75rem; font-weight: 800; color: #1e293b; }
+.admin-stat-label { font-size: 0.8rem; color: #64748b; font-weight: 500; }
+
+/* Table */
+.admin-table thead th {
+  background: linear-gradient(135deg,#1e293b,#334155) !important;
+  color: rgba(255,255,255,0.9) !important;
+  font-size: 0.78rem;
+  letter-spacing: 0.8px;
+  padding: 1rem 1.25rem;
+  border: none;
+}
+.admin-table tbody td { padding: 1rem 1.25rem; }
+.complaint-id { font-weight: 700; color: #6366f1; }
+.avatar-circle {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.complaint-preview {
+  font-size: 0.875rem;
+  color: #475569;
+  max-width: 200px;
+  display: block;
+}
+.category-badge {
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  color: white;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.3);
+}
+.action-btn {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.action-view {
+  background: rgba(99,102,241,0.1);
+  color: #6366f1;
+  text-decoration: none;
+}
+.action-view:hover { background: #6366f1; color: white; transform: scale(1.1); }
+.action-delete {
+  background: rgba(239,68,68,0.1);
+  color: #ef4444;
+}
+.action-delete:hover { background: #ef4444; color: white; transform: scale(1.1); }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #94a3b8;
+}
+.empty-icon {
+  width: 80px; height: 80px;
+  background: #f1f5f9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  color: #cbd5e1;
+}
+</style>
+{% endblock %}

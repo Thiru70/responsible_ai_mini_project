@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block title %}Home – Smart Complaint Classifier{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero-section mb-5">
+  <div class="hero-particles">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="hero-content text-center">
+    <div class="hero-icon-wrapper mb-4">
+      <div class="hero-icon-ring"></div>
+      <i class="fas fa-brain fa-3x text-white"></i>
+    </div>
+    <h1 class="display-4 fw-800 text-white mb-3">
+      AI-Based Smart<br/>
+      <span class="hero-gradient-text">Complaint Classifier</span>
+    </h1>
+    <p class="lead text-white mb-4" style="max-width:600px;margin:auto;opacity:0.9;">
+      Submit your complaint and let our AI instantly classify it with <strong>94%+ accuracy</strong> using advanced NLP and Machine Learning.
+    </p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{{ url_for('submit') }}" class="btn btn-hero-primary">
+        <i class="fas fa-paper-plane me-2"></i>Submit Complaint
+      </a>
+      <a href="{{ url_for('analytics') }}" class="btn btn-hero-outline">
+        <i class="fas fa-chart-bar me-2"></i>View Analytics
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-5">
+  {% set stats = [
+    (total, "Total Complaints", "fa-clipboard-list", "text-primary", "1"),
+    ("6", "Categories", "fa-tags", "text-success", "2"),
+    ("94%+", "AI Accuracy", "fa-robot", "text-warning", "3"),
+    ("Real-time", "Classification", "fa-bolt", "text-danger", "4")
+  ] %}
+  {% for val, label, icon, color, delay in stats %}
+  <div class="col-6 col-md-3">
+    <div class="stat-card text-center" style="animation-delay:{{ delay }}00ms">
+      <div class="stat-icon-wrapper {{ color }} mb-3">
+        <i class="fas {{ icon }} fa-2x {{ color }}"></i>
+      </div>
+      <h3 class="fw-800 mb-1" style="color:#1e293b">{{ val }}</h3>
+      <p class="text-muted mb-0 fw-500 small">{{ label }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- How It Works -->
+<div class="section-header mb-4">
+  <h4 class="section-title">
+    <span class="section-badge">Process</span>
+    How It Works
+  </h4>
+</div>
+<div class="row g-4 mb-5">
+  {% set steps = [
+    ("1", "fa-keyboard", "Submit Complaint", "Type your complaint in the form and provide your contact details.", "var(--gradient-1)"),
+    ("2", "fa-cogs", "AI Processing", "Our NLP engine preprocesses and analyzes your complaint text.", "var(--gradient-3)"),
+    ("3", "fa-tags", "Classification", "The ML model classifies it into the most relevant category.", "var(--gradient-4)"),
+    ("4", "fa-check-circle", "Instant Result", "Get your classification result with confidence score instantly.", "var(--gradient-2)")
+  ] %}
+  {% for num, icon, title, desc, grad in steps %}
+  <div class="col-md-3 col-sm-6">
+    <div class="how-card text-center">
+      <div class="how-step-num" style="background:{{ grad }}">{{ num }}</div>
+      <div class="how-icon" style="background:{{ grad }}">
+        <i class="fas {{ icon }} fa-lg text-white"></i>
+      </div>
+      <h6 class="fw-700 mt-3 mb-2">{{ title }}</h6>
+      <p class="text-muted small mb-0">{{ desc }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Categories -->
+<div class="section-header mb-4">
+  <h4 class="section-title">
+    <span class="section-badge">Categories</span>
+    Complaint Types We Handle
+  </h4>
+</div>
+<div class="row g-3 mb-5">
+  {% set cats = [
+    ("Billing Issues","fa-file-invoice-dollar","linear-gradient(135deg,#667eea,#764ba2)","rgba(102,126,234,0.1)","#667eea"),
+    ("Technical Problems","fa-tools","linear-gradient(135deg,#f093fb,#f5576c)","rgba(240,147,251,0.1)","#f5576c"),
+    ("Product Defects","fa-box-open","linear-gradient(135deg,#4facfe,#00f2fe)","rgba(79,172,254,0.1)","#4facfe"),
+    ("Delivery Delays","fa-truck","linear-gradient(135deg,#43e97b,#38f9d7)","rgba(67,233,123,0.1)","#43e97b"),
+    ("Customer Service","fa-headset","linear-gradient(135deg,#fa709a,#fee140)","rgba(250,112,154,0.1)","#fa709a"),
+    ("Service Requests","fa-concierge-bell","linear-gradient(135deg,#a18cd1,#fbc2eb)","rgba(161,140,209,0.1)","#a18cd1")
+  ] %}
+  {% for name, icon, grad, bg, color in cats %}
+  <div class="col-md-4 col-sm-6">
+    <div class="category-card" style="--cat-bg:{{ bg }};--cat-color:{{ color }}">
+      <div class="card-body d-flex align-items-center gap-3 p-3">
+        <div class="icon-circle" style="background:{{ grad }}">
+          <i class="fas {{ icon }} text-white"></i>
+        </div>
+        <div>
+          <span class="fw-600 d-block" style="color:#1e293b">{{ name }}</span>
+          <small class="text-muted">AI Classified</small>
+        </div>
+        <i class="fas fa-chevron-right ms-auto text-muted small"></i>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Recent Complaints -->
+{% if recent %}
+<div class="section-header mb-4">
+  <h4 class="section-title">
+    <span class="section-badge">Recent</span>
+    Latest Complaints
+  </h4>
+  <a href="{{ url_for('admin') }}" class="btn btn-sm btn-outline-primary">View All</a>
+</div>
+<div class="card shadow-lg border-0">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Category</th><th>Date</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in recent %}
+        <tr>
+          <td><span class="fw-600 text-primary">#{{ c.id }}</span></td>
+          <td><span class="fw-500">{{ c.name }}</span></td>
+          <td><span class="badge bg-primary">{{ c.category }}</span></td>
+          <td><small class="text-muted">{{ c.submitted_at.strftime("%b %d, %Y") }}</small></td>
+          <td>
+            <a href="{{ url_for('result', complaint_id=c.id) }}" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-eye me-1"></i>View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* Hero extras */
+.hero-section { position: relative; overflow: hidden; }
+.hero-particles { position: absolute; inset: 0; overflow: hidden; }
+.hero-particles span {
+  position: absolute;
+  display: block;
+  width: 20px; height: 20px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  animation: floatParticle 8s infinite;
+}
+.hero-particles span:nth-child(1)  { left:10%; top:20%; width:12px; height:12px; animation-delay:0s; animation-duration:7s; }
+.hero-particles span:nth-child(2)  { left:25%; top:60%; width:8px;  height:8px;  animation-delay:1s; animation-duration:9s; }
+.hero-particles span:nth-child(3)  { left:50%; top:15%; width:16px; height:16px; animation-delay:2s; animation-duration:6s; }
+.hero-particles span:nth-child(4)  { left:70%; top:40%; width:10px; height:10px; animation-delay:0.5s; animation-duration:8s; }
+.hero-particles span:nth-child(5)  { left:85%; top:70%; width:14px; height:14px; animation-delay:1.5s; animation-duration:7s; }
+.hero-particles span:nth-child(6)  { left:15%; top:80%; width:6px;  height:6px;  animation-delay:3s; animation-duration:10s; }
+.hero-particles span:nth-child(7)  { left:40%; top:75%; width:18px; height:18px; animation-delay:2.5s; animation-duration:8s; }
+.hero-particles span:nth-child(8)  { left:60%; top:85%; width:8px;  height:8px;  animation-delay:0.8s; animation-duration:9s; }
+.hero-particles span:nth-child(9)  { left:80%; top:10%; width:12px; height:12px; animation-delay:1.8s; animation-duration:7s; }
+.hero-particles span:nth-child(10) { left:5%;  top:45%; width:20px; height:20px; animation-delay:3.5s; animation-duration:11s; }
+
+@keyframes floatParticle {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+  50%  { transform: translateY(-60px) rotate(180deg); opacity: 0.4; }
+  100% { transform: translateY(0) rotate(360deg); opacity: 0.8; }
+}
+
+.hero-content { position: relative; z-index: 2; }
+
+.hero-icon-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px; height: 90px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 24px;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.3);
+}
+
+.hero-icon-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 32px;
+  border: 2px solid rgba(255,255,255,0.2);
+  animation: ringPulse 3s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.hero-gradient-text {
+  background: linear-gradient(135deg, #ffd89b 0%, #ff9a9e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.btn-hero-primary {
+  background: white;
+  color: #6366f1;
+  font-weight: 700;
+  padding: 0.875rem 2.5rem;
+  border-radius: 50px;
+  border: none;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+}
+.btn-hero-primary:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  color: #4f46e5;
+}
+
+.btn-hero-outline {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-weight: 600;
+  padding: 0.875rem 2.5rem;
+  border-radius: 50px;
+  border: 2px solid rgba(255,255,255,0.4);
+  font-size: 1.05rem;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+.btn-hero-outline:hover {
+  background: rgba(255,255,255,0.25);
+  color: white;
+  transform: translateY(-4px);
+  border-color: rgba(255,255,255,0.7);
+}
+
+/* Section headers */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-title {
+  font-weight: 800;
+  color: white;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+.section-badge {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 50px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* How it works cards */
+.how-card {
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  padding: 2rem 1.5rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  animation: fadeInUp 0.6s ease backwards;
+}
+.how-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+.how-step-num {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  color: white;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.how-icon {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+.how-card:hover .how-icon {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* Category card hover color */
+.category-card:hover {
+  background: var(--cat-bg) !important;
+  border-color: var(--cat-color) !important;
+}
+.category-card:hover span { color: var(--cat-color) !important; }
+</style>
+{% endblock %}
